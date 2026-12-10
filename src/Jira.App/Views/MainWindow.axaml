@@ -1,6 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Jira.App.ViewModels"
+        xmlns:services="using:Jira.App.Services"
+        xmlns:c="clr-namespace:DesignSystem.Controls;assembly=DesignSystem"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
@@ -15,8 +17,38 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    <Border Classes="card" Width="360" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="12">
+            <TextBlock Classes="heading-medium" Text="Jira.App" />
+
+            <StackPanel Spacing="12" IsVisible="{Binding !IsLoggedIn}">
+                <TextBlock Classes="subtle" TextWrapping="Wrap"
+                           Text="Sign in with your Atlassian account to connect to your Jira site." />
+                <Button Classes="primary" Content="Log in with Atlassian" Command="{Binding LoginCommand}" />
+            </StackPanel>
+
+            <StackPanel Spacing="12" IsVisible="{Binding IsLoggedIn}">
+                <ComboBox ItemsSource="{Binding Sites}" SelectedItem="{Binding SelectedSite}"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="services:JiraSite">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" />
+                                <TextBlock Classes="subtlest body-small" Text="{Binding Url}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding UserName, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <c:Avatar DisplayName="{Binding UserName}" Classes="small" />
+                    <TextBlock VerticalAlignment="Center" Text="{Binding UserName, StringFormat='Signed in as {0}'}" />
+                </StackPanel>
+                <Button Classes="subtle" Content="Log out" Command="{Binding LogoutCommand}" />
+            </StackPanel>
+
+            <TextBlock Classes="subtle body-small" TextWrapping="Wrap" Text="{Binding Status}"
+                       IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+    </Border>
 
 </Window>

@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/tests/">
+    <Project Path="tests/Jira.App.Tests/Jira.App.Tests.csproj" />
+  </Folder>
   <Project Path="src/DesignSystem/DesignSystem.csproj" />
   <Project Path="src/Jira.App/Jira.App.csproj" />
 </Solution>
