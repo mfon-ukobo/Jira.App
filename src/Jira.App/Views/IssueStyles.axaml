@@ -1,0 +1,41 @@
+<!-- Styles shared by the issue views. Included by each view so they work on any page, not just MainWindow. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style Selector="TextBlock.overdue">
+        <Setter Property="Foreground" Value="{DynamicResource color.text.danger}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Collapsible group / swimlane heading: a quiet ToggleButton that does not turn blue when open. -->
+    <Style Selector="ToggleButton.group">
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Margin" Value="0,8,0,2" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="ToggleButton.group /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.group:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource color.text}" />
+    </Style>
+    <Style Selector="ToggleButton.group:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.group:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource color.background.neutral.subtle.hovered}" />
+        <Setter Property="Foreground" Value="{DynamicResource color.text}" />
+    </Style>
+
+    <!-- Kanban card: the button is only the click target; the card Border inside is what you see. -->
+    <Style Selector="Button.issuecard">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.issuecard /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.issuecard:pointerover Border.card">
+        <Setter Property="Background" Value="{DynamicResource elevation.surface.raised.hovered}" />
+    </Style>
+    <Style Selector="Button.issuecard:pressed Border.card">
+        <Setter Property="Background" Value="{DynamicResource elevation.surface.raised.pressed}" />
+    </Style>
+</Styles>

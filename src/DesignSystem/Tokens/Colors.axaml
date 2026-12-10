@@ -471,12 +471,12 @@
       <BoxShadows x:Key="elevation.shadow.raised">0 1 1 0 #401E1F21, 0 0 1 0 #4F1E1F21</BoxShadows>
       <!-- Fluent theme keys mapped to the tokens above -->
       <Color x:Key="SystemAccentColor">#FF1868DB</Color>
-      <SolidColorBrush x:Key="SystemAccentColorDark1" Color="#FF1558BC" />
-      <SolidColorBrush x:Key="SystemAccentColorDark2" Color="#FF144794" />
-      <SolidColorBrush x:Key="SystemAccentColorDark3" Color="#FF1C2B42" />
-      <SolidColorBrush x:Key="SystemAccentColorLight1" Color="#FF1558BC" />
-      <SolidColorBrush x:Key="SystemAccentColorLight2" Color="#FF4688EC" />
-      <SolidColorBrush x:Key="SystemAccentColorLight3" Color="#FFE9F2FE" />
+      <Color x:Key="SystemAccentColorDark1">#FF1558BC</Color>
+      <Color x:Key="SystemAccentColorDark2">#FF144794</Color>
+      <Color x:Key="SystemAccentColorDark3">#FF1C2B42</Color>
+      <Color x:Key="SystemAccentColorLight1">#FF1558BC</Color>
+      <Color x:Key="SystemAccentColorLight2">#FF4688EC</Color>
+      <Color x:Key="SystemAccentColorLight3">#FFE9F2FE</Color>
       <Color x:Key="SystemRegionColor">#FFFFFFFF</Color>
       <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#FFFFFFFF" />
       <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush" Color="#FF292A2E" />
@@ -1009,12 +1009,12 @@
       <BoxShadows x:Key="elevation.shadow.raised">0 0 0 1 #00000000, 0 1 1 0 #80010404, 0 0 1 0 #80010404</BoxShadows>
       <!-- Fluent theme keys mapped to the tokens above -->
       <Color x:Key="SystemAccentColor">#FF669DF1</Color>
-      <SolidColorBrush x:Key="SystemAccentColorDark1" Color="#FF8FB8F6" />
-      <SolidColorBrush x:Key="SystemAccentColorDark2" Color="#FFADCBFB" />
-      <SolidColorBrush x:Key="SystemAccentColorDark3" Color="#FFE9F2FE" />
-      <SolidColorBrush x:Key="SystemAccentColorLight1" Color="#FF8FB8F6" />
-      <SolidColorBrush x:Key="SystemAccentColorLight2" Color="#FF8FB8F6" />
-      <SolidColorBrush x:Key="SystemAccentColorLight3" Color="#FF1C2B42" />
+      <Color x:Key="SystemAccentColorDark1">#FF8FB8F6</Color>
+      <Color x:Key="SystemAccentColorDark2">#FFADCBFB</Color>
+      <Color x:Key="SystemAccentColorDark3">#FFE9F2FE</Color>
+      <Color x:Key="SystemAccentColorLight1">#FF8FB8F6</Color>
+      <Color x:Key="SystemAccentColorLight2">#FF8FB8F6</Color>
+      <Color x:Key="SystemAccentColorLight3">#FF1C2B42</Color>
       <Color x:Key="SystemRegionColor">#FF1F1F21</Color>
       <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#FF1F1F21" />
       <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush" Color="#FFCECFD2" />

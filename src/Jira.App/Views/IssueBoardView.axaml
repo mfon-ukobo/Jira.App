@@ -1,0 +1,113 @@
+<!--
+  Reusable issue browser: search, filters, grouping, sorting, and a list/kanban switch over IssueListView and
+  IssueKanbanView. DataContext: IssueBoardViewModel. Usage on any page: <v:IssueBoardView DataContext="{Binding Board}" />
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Jira.App.ViewModels"
+             xmlns:m="using:Jira.App.Models"
+             xmlns:v="using:Jira.App.Views"
+             x:Class="Jira.App.Views.IssueBoardView"
+             x:DataType="vm:IssueBoardViewModel">
+    <UserControl.Styles>
+        <Style Selector="WrapPanel.toolbar > :is(Control)">
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
+            <WrapPanel Classes="toolbar">
+                <TextBox Width="240" PlaceholderText="Search issues…"
+                         ToolTip.Tip="Matches key, summary, assignee, parent and labels" Text="{Binding SearchText}" />
+
+                <!-- One dropdown per facet; each lists the values present, with counts. -->
+                <ItemsControl ItemsSource="{Binding Facets}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FilterFacet">
+                            <Button Classes.subtle="{Binding !HasSelection}" Classes.primary="{Binding HasSelection}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="{Binding Label}" />
+                                    <TextBlock Text="▾" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <Flyout Placement="BottomEdgeAlignedLeft">
+                                        <StackPanel MinWidth="220" Spacing="4">
+                                            <TextBlock Classes="heading-xxsmall subtle" Text="{Binding Title}" />
+                                            <TextBlock Classes="subtlest body-small" Text="Nothing to filter."
+                                                       IsVisible="{Binding IsEmpty}" />
+                                            <ScrollViewer MaxHeight="320">
+                                                <ItemsControl ItemsSource="{Binding Options}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:FilterOption">
+                                                            <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Stretch">
+                                                                <Grid ColumnDefinitions="*,Auto">
+                                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="240" />
+                                                                    <TextBlock Grid.Column="1" Classes="subtlest" Margin="12,0,0,0" Text="{Binding Count}" />
+                                                                </Grid>
+                                                            </CheckBox>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                            <Button Classes="link" Content="Clear" HorizontalAlignment="Left"
+                                                    Command="{Binding ClearCommand}" IsVisible="{Binding HasSelection}" />
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Button Classes="link" Content="Clear filters" Command="{Binding ClearFiltersCommand}"
+                        IsVisible="{Binding IsFiltered}" />
+            </WrapPanel>
+
+            <!-- List / board switch. -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                <ToggleButton Content="List" IsChecked="{Binding IsList}" />
+                <ToggleButton Content="Board" IsChecked="{Binding IsKanban}" />
+            </StackPanel>
+        </Grid>
+
+        <WrapPanel DockPanel.Dock="Top" Classes="toolbar">
+            <TextBlock Classes="subtle body-small" Text="Group by" />
+            <ComboBox ItemsSource="{x:Static vm:IssueBoardViewModel.GroupOptions}" SelectedItem="{Binding GroupBy}" MinWidth="140">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="m:IssueGrouping">
+                        <TextBlock Text="{Binding Converter={x:Static v:IssueConverters.Humanize}}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsGrouped}">
+                <Button Classes="subtle" Content="Collapse all" Command="{Binding CollapseAllCommand}" />
+                <Button Classes="subtle" Content="Expand all" Command="{Binding ExpandAllCommand}" />
+            </StackPanel>
+            <TextBlock Classes="subtle body-small" Margin="8,0,8,8" Text="Sort by" />
+            <ComboBox ItemsSource="{x:Static vm:IssueBoardViewModel.SortOptions}" SelectedItem="{Binding Sort}" MinWidth="140">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="m:IssueSort">
+                        <TextBlock Text="{Binding Converter={x:Static v:IssueConverters.Humanize}}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Classes="subtle" Command="{Binding ToggleDirectionCommand}" ToolTip.Tip="Reverse the order"
+                    Content="{Binding Descending, Converter={x:Static v:IssueConverters.DirectionText}}" />
+            <TextBlock Classes="subtlest body-small" Margin="8,0,8,8" Text="{Binding CountText}" />
+        </WrapPanel>
+
+        <Panel>
+            <v:IssueListView IsVisible="{Binding IsList}" />
+            <v:IssueKanbanView IsVisible="{Binding IsKanban}" />
+            <StackPanel IsVisible="{Binding HasNoMatches}" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Classes="heading-small" HorizontalAlignment="Center" Text="No issues match these filters" />
+                <Button Classes="primary" HorizontalAlignment="Center" Content="Clear filters" Command="{Binding ClearFiltersCommand}" />
+            </StackPanel>
+        </Panel>
+    </DockPanel>
+</UserControl>

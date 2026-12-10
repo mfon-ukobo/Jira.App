@@ -1,0 +1,207 @@
+<!-- First-run and signed-out page: brand story on the left, sign-in on the right. DataContext: MainViewModel. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Jira.App.ViewModels"
+             xmlns:v="using:Jira.App.Views"
+             x:Class="Jira.App.Views.LoginView"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Styles>
+        <!-- The mini board on the brand side: a picture of the app, not live data. -->
+        <Style Selector="Border.column">
+            <Setter Property="Background" Value="#1AFFFFFF" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="Border.column-title">
+            <Setter Property="Background" Value="#33FFFFFF" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+        </Style>
+        <Style Selector="Border.column-title > TextBlock">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Border.mini-card">
+            <Setter Property="Background" Value="#F7FFFFFF" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="BoxShadow" Value="0 4 12 0 #26000000" />
+        </Style>
+        <Style Selector="Border.bar">
+            <Setter Property="Height" Value="6" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Background" Value="#FFDCDFE4" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="Border.type">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Height" Value="12" />
+            <Setter Property="CornerRadius" Value="3" />
+        </Style>
+        <Style Selector="Ellipse.avatar">
+            <Setter Property="Width" Value="14" />
+            <Setter Property="Height" Value="14" />
+        </Style>
+
+        <!-- Promise list under the sign-in button. -->
+        <Style Selector="Grid.promise > Path">
+            <Setter Property="Stroke" Value="{DynamicResource color.icon.success}" />
+            <Setter Property="StrokeThickness" Value="2" />
+            <Setter Property="StrokeLineCap" Value="Round" />
+            <Setter Property="StrokeJoin" Value="Round" />
+            <Setter Property="Data" Value="M2 8.5l3.5 3.5 8-8.5" />
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Margin" Value="0,2,12,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="Grid.promise > TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="11*,9*">
+        <!-- Brand side -->
+        <Border Background="{StaticResource brand.gradient}" ClipToBounds="True">
+            <Grid>
+                <Ellipse Width="560" Height="560" Fill="#10FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-260,-220,0" />
+                <Ellipse Width="380" Height="380" Fill="#0BFFFFFF" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-160,0,0,-180" />
+
+                <DockPanel Margin="56,44">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12">
+                        <v:AppMark Width="36" Height="36" />
+                        <TextBlock Text="Jira.App" FontSize="20" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <TextBlock DockPanel.Dock="Bottom" Foreground="#B3FFFFFF" FontSize="12" TextWrapping="Wrap"
+                               Text="Read-only access  ·  Signed in through Atlassian  ·  Your data stays on this device" />
+
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" MaxWidth="580" Spacing="18">
+                        <TextBlock Foreground="White" FontSize="40" FontWeight="Bold" LineHeight="48" TextWrapping="Wrap"
+                                   Text="Everything assigned to you, in one calm place." />
+                        <TextBlock Foreground="#D9FFFFFF" FontSize="16" LineHeight="24" TextWrapping="Wrap"
+                                   Text="See your Jira work across every site as a list or a board, then search, filter, group and sort it your way." />
+
+                        <Grid ColumnDefinitions="*,*,*" Margin="0,22,0,0" RenderTransform="rotate(-2deg)">
+                            <Border Classes="column">
+                                <StackPanel Spacing="8">
+                                    <Border Classes="column-title"><TextBlock Text="TO DO" /></Border>
+                                    <Border Classes="mini-card">
+                                        <StackPanel Spacing="6">
+                                            <Border Classes="bar" Width="104" /><Border Classes="bar" Width="64" />
+                                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4,0,0">
+                                                <Border Classes="type" Background="#FF1868DB" />
+                                                <Ellipse Grid.Column="2" Classes="avatar" Fill="#FF6E5DC6" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Classes="mini-card">
+                                        <StackPanel Spacing="6">
+                                            <Border Classes="bar" Width="84" />
+                                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4,0,0">
+                                                <Border Classes="type" Background="#FFE2483D" />
+                                                <Ellipse Grid.Column="2" Classes="avatar" Fill="#FF2898BD" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Classes="column">
+                                <StackPanel Spacing="8">
+                                    <Border Classes="column-title"><TextBlock Text="IN PROGRESS" /></Border>
+                                    <Border Classes="mini-card">
+                                        <StackPanel Spacing="6">
+                                            <Border Classes="bar" Width="96" /><Border Classes="bar" Width="110" /><Border Classes="bar" Width="48" />
+                                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4,0,0">
+                                                <Border Classes="type" Background="#FF22A06B" />
+                                                <Ellipse Grid.Column="2" Classes="avatar" Fill="#FF6E5DC6" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Classes="column" Margin="0">
+                                <StackPanel Spacing="8">
+                                    <Border Classes="column-title"><TextBlock Text="DONE" /></Border>
+                                    <Border Classes="mini-card" Opacity="0.85">
+                                        <StackPanel Spacing="6">
+                                            <Border Classes="bar" Width="72" />
+                                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4,0,0">
+                                                <Border Classes="type" Background="#FF1868DB" />
+                                                <Ellipse Grid.Column="2" Classes="avatar" Fill="#FFE56910" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Classes="mini-card" Opacity="0.85">
+                                        <StackPanel Spacing="6">
+                                            <Border Classes="bar" Width="100" /><Border Classes="bar" Width="56" />
+                                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4,0,0">
+                                                <Border Classes="type" Background="#FF6E5DC6" />
+                                                <Ellipse Grid.Column="2" Classes="avatar" Fill="#FF2898BD" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- Sign-in side -->
+        <Border Grid.Column="1" Background="{DynamicResource elevation.surface}">
+            <StackPanel Width="380" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="24">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="heading-xlarge" Text="Sign in to get started" TextWrapping="Wrap" />
+                    <TextBlock Classes="subtle body-large" TextWrapping="Wrap"
+                               Text="Connect your Atlassian account to see the issues assigned to you. You'll approve access in your browser, then come straight back here." />
+                </StackPanel>
+
+                <Button Classes="primary" MinHeight="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Command="{Binding LoginCommand}" IsVisible="{Binding !LoginCommand.IsRunning}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="Continue with Atlassian" FontSize="15" VerticalAlignment="Center" />
+                        <Path Data="M2 8h11 M9 4l4 4-4 4" Stroke="{DynamicResource color.text.inverse}" StrokeThickness="2"
+                              StrokeLineCap="Round" StrokeJoin="Round" Width="15" Height="16" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Border Classes="sunken" Padding="16" IsVisible="{Binding LoginCommand.IsRunning}">
+                    <StackPanel Spacing="12">
+                        <ProgressBar IsIndeterminate="True" Height="4" MinHeight="4" CornerRadius="2" />
+                        <TextBlock FontWeight="SemiBold" TextWrapping="Wrap"
+                                   Text="Waiting for you to approve access in your browser…" />
+                        <TextBlock Classes="subtle body-small" TextWrapping="Wrap"
+                                   Text="No browser tab? Cancel and try again. Sign-in gives up by itself after 5 minutes." />
+                        <Button Classes="subtle" Content="Cancel" HorizontalAlignment="Left" Command="{Binding LoginCancelCommand}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{DynamicResource color.background.warning}" CornerRadius="{StaticResource radius.medium}" Padding="14,12"
+                        IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource color.text.warning}" Text="{Binding Status}" />
+                </Border>
+
+                <Border Height="1" Background="{DynamicResource color.border}" />
+
+                <StackPanel Spacing="12">
+                    <Grid Classes="promise" ColumnDefinitions="Auto,*">
+                        <Path /><TextBlock Grid.Column="1" Classes="subtle" Text="Read-only: the app never changes anything in Jira." />
+                    </Grid>
+                    <Grid Classes="promise" ColumnDefinitions="Auto,*">
+                        <Path /><TextBlock Grid.Column="1" Classes="subtle" Text="Stays signed in between launches and renews itself." />
+                    </Grid>
+                    <Grid Classes="promise" ColumnDefinitions="Auto,*">
+                        <Path /><TextBlock Grid.Column="1" Classes="subtle" Text="Works with every Jira site your account can open." />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

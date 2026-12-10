@@ -1,0 +1,16 @@
+<!-- The app's mark: three kanban columns on a white tile. Scales to any size. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Jira.App.Views.AppMark"
+             Width="64" Height="64"
+             AutomationProperties.Name="Jira.App">
+    <Viewbox>
+        <Border Width="64" Height="64" CornerRadius="16" Background="White" BoxShadow="0 8 24 0 #40000000">
+            <Canvas Width="64" Height="64">
+                <Border Canvas.Left="13" Canvas.Top="14" Width="10" Height="36" CornerRadius="5" Background="#FF1868DB" />
+                <Border Canvas.Left="27" Canvas.Top="14" Width="10" Height="22" CornerRadius="5" Background="#FF6E5DC6" />
+                <Border Canvas.Left="41" Canvas.Top="14" Width="10" Height="29" CornerRadius="5" Background="#FF22A06B" />
+            </Canvas>
+        </Border>
+    </Viewbox>
+</UserControl>

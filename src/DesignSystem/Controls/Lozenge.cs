@@ -32,6 +32,10 @@ public class Lozenge : TemplatedControl
         _ => LozengeAppearance.Default, // "new", "undefined"
     };
 
+    /// <summary>ForStatusCategory as a binding converter.</summary>
+    public static readonly IValueConverter StatusCategory =
+        new FuncValueConverter<string?, LozengeAppearance>(ForStatusCategory);
+
     public Lozenge() => UpdatePseudoClasses();
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

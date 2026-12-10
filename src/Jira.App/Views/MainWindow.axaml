@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Jira.App.ViewModels"
         xmlns:services="using:Jira.App.Services"
+        xmlns:v="using:Jira.App.Views"
         xmlns:c="clr-namespace:DesignSystem.Controls;assembly=DesignSystem"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -9,6 +10,8 @@
         x:Class="Jira.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
+        Width="1280" Height="820" MinWidth="960" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
         Title="Jira.App">
 
     <Design.DataContext>
@@ -17,19 +20,14 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <Border Classes="card" Width="360" HorizontalAlignment="Center" VerticalAlignment="Center">
-        <StackPanel Spacing="12">
-            <TextBlock Classes="heading-medium" Text="Jira.App" />
+    <Panel>
+        <v:LoginView IsVisible="{Binding !IsLoggedIn}" />
 
-            <StackPanel Spacing="12" IsVisible="{Binding !IsLoggedIn}">
-                <TextBlock Classes="subtle" TextWrapping="Wrap"
-                           Text="Sign in with your Atlassian account to connect to your Jira site." />
-                <Button Classes="primary" Content="Log in with Atlassian" Command="{Binding LoginCommand}" />
-            </StackPanel>
-
-            <StackPanel Spacing="12" IsVisible="{Binding IsLoggedIn}">
-                <ComboBox ItemsSource="{Binding Sites}" SelectedItem="{Binding SelectedSite}"
-                          HorizontalAlignment="Stretch">
+        <DockPanel Margin="24" IsVisible="{Binding IsLoggedIn}">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto,Auto" Margin="0,0,0,16">
+                <TextBlock Classes="heading-large" Text="Assigned to me" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" Width="260" Margin="0,0,12,0"
+                          ItemsSource="{Binding Sites}" SelectedItem="{Binding SelectedSite}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="services:JiraSite">
                             <StackPanel>
@@ -39,16 +37,59 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding UserName, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <c:Avatar DisplayName="{Binding UserName}" Classes="small" />
-                    <TextBlock VerticalAlignment="Center" Text="{Binding UserName, StringFormat='Signed in as {0}'}" />
-                </StackPanel>
-                <Button Classes="subtle" Content="Log out" Command="{Binding LogoutCommand}" />
+                <c:Avatar Grid.Column="2" Classes="small" Margin="0,0,12,0" DisplayName="{Binding UserName}"
+                          ToolTip.Tip="{Binding UserName, StringFormat='Signed in as {0}'}"
+                          IsVisible="{Binding UserName, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <Button Grid.Column="3" Classes="subtle" Content="Refresh" Margin="0,0,4,0"
+                        Command="{Binding RefreshCommand}" />
+                <Button Grid.Column="4" Classes="subtle" Content="Log out" Command="{Binding LogoutCommand}" />
+            </Grid>
+
+            <TextBlock DockPanel.Dock="Top" Classes="subtle body-small" TextWrapping="Wrap" Margin="0,0,0,12"
+                       Text="{Binding Status}"
+                       IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,16"
+                        IsVisible="{Binding Issues, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Border Classes="card" MinWidth="130">
+                    <StackPanel>
+                        <TextBlock Classes="heading-xlarge" Text="{Binding OpenCount}" />
+                        <TextBlock Classes="subtle" Text="Open" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="card" MinWidth="130">
+                    <StackPanel>
+                        <TextBlock Classes="heading-xlarge" Text="{Binding InProgressCount}" />
+                        <c:Lozenge Text="In progress" Appearance="InProgress" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="card" MinWidth="130">
+                    <StackPanel>
+                        <TextBlock Classes="heading-xlarge" Text="{Binding ToDoCount}" />
+                        <c:Lozenge Text="To do" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="card" MinWidth="130">
+                    <StackPanel>
+                        <TextBlock Classes="heading-xlarge" Text="{Binding OverdueCount}" />
+                        <c:Lozenge Text="Overdue" Appearance="Removed" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="card" MinWidth="130">
+                    <StackPanel>
+                        <TextBlock Classes="heading-xlarge" Text="{Binding DueSoonCount}" />
+                        <c:Lozenge Text="Due in 7 days" Appearance="Moved" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
-            <TextBlock Classes="subtle body-small" TextWrapping="Wrap" Text="{Binding Status}"
-                       IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        </StackPanel>
-    </Border>
+            <TextBlock DockPanel.Dock="Top" Classes="subtle" IsVisible="{Binding HasNoIssues}"
+                       Text="Nothing open is assigned to you on this site." />
+
+            <Panel IsVisible="{Binding HasIssues}">
+                <v:IssueBoardView DataContext="{Binding Board}" />
+            </Panel>
+        </DockPanel>
+    </Panel>
 
 </Window>

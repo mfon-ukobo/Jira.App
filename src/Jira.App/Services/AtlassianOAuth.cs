@@ -81,8 +81,8 @@ public static class AtlassianOAuth
             refresh_token = refreshToken,
         }, ct);
 
-    public static Task<List<JiraSite>> GetSitesAsync(string accessToken) =>
-        GetAsync<List<JiraSite>>("https://api.atlassian.com/oauth/token/accessible-resources", accessToken);
+    public static Task<List<JiraSite>> GetSitesAsync(AtlassianSession session, CancellationToken ct = default) =>
+        session.GetAsync<List<JiraSite>>("https://api.atlassian.com/oauth/token/accessible-resources", ct);
 
     /// <summary>Throws TokenRejectedException when Atlassian refuses the grant, HttpRequestException when unreachable.</summary>
     static async Task<Tokens> RequestTokensAsync(object body, CancellationToken ct)
@@ -128,8 +128,10 @@ public static class AtlassianOAuth
 
 }
 
+/// <summary>ExpiresIn is the access token's lifetime in seconds (Atlassian issues 3600).</summary>
 public record Tokens(
     [property: JsonPropertyName("access_token")] string AccessToken,
-    [property: JsonPropertyName("refresh_token")] string? RefreshToken);
+    [property: JsonPropertyName("refresh_token")] string? RefreshToken,
+    [property: JsonPropertyName("expires_in")] int ExpiresIn = 3600);
 
 public class TokenRejectedException(string message) : Exception(message);
