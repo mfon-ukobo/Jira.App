@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
@@ -42,8 +43,14 @@ public sealed class AtlassianSession
 
     public string? RefreshToken => _tokens.RefreshToken;
 
+    /// <summary>Whether the user granted <paramref name="scope"/>. Sign-ins from before a scope was added lack it.</summary>
+    public bool HasScope(string scope) => _tokens.Scope?.Split(' ').Contains(scope) == true;
+
     public Task<T> GetAsync<T>(string url, CancellationToken ct = default) =>
         SendAsync((accessToken, c) => AtlassianOAuth.GetAsync<T>(url, accessToken, c), ct);
+
+    public Task<T?> SendJsonAsync<T>(HttpMethod method, string url, object? body, CancellationToken ct = default) =>
+        SendAsync((accessToken, c) => AtlassianOAuth.SendAsync<T>(method, url, body, accessToken, c), ct);
 
     /// <summary>
     /// Runs a request with a valid access token. Throws TokenRejectedException when Atlassian refuses to renew
@@ -78,7 +85,7 @@ public sealed class AtlassianSession
             if (stale.RefreshToken is null) throw new TokenRejectedException("No refresh token to renew with.");
             // Not cancellable: abandoning a renewal halfway could leave the rotated refresh token unsaved.
             var fresh = await _refresh(stale.RefreshToken, CancellationToken.None);
-            _tokens = fresh with { RefreshToken = fresh.RefreshToken ?? stale.RefreshToken };
+            _tokens = fresh with { RefreshToken = fresh.RefreshToken ?? stale.RefreshToken, Scope = fresh.Scope ?? stale.Scope };
             _expiresAt = _now() + TimeSpan.FromSeconds(fresh.ExpiresIn);
             Renewed?.Invoke(_tokens);
         }

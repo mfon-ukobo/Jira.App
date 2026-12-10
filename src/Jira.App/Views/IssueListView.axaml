@@ -14,6 +14,10 @@
             <Setter Property="Margin" Value="0,0,12,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
+        <!-- With the details panel open the list is narrow: keep key, summary, priority and status; the panel has the rest. -->
+        <Style Selector="Border.compact :is(Control).wide">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
         <Style Selector="Button.header">
             <Setter Property="Padding" Value="0" />
             <Setter Property="MinHeight" Value="28" />
@@ -21,7 +25,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Border Classes="card" Padding="4">
+    <Border Classes="card" Padding="4" Classes.compact="{Binding HasSelected}">
         <DockPanel Grid.IsSharedSizeScope="True">
             <!-- Column headers: click to sort, click again to reverse. Margin matches the row button's padding. -->
             <Grid DockPanel.Dock="Top" Classes="row" Margin="12,4,12,4">
@@ -45,19 +49,19 @@
                     <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Summary" />
                         <TextBlock Text="{Binding Descending, Converter={x:Static v:IssueConverters.Arrow}}" IsVisible="{Binding Sort, Converter={x:Static v:IssueConverters.EqualsParameter}, ConverterParameter={x:Static m:IssueSort.Summary}}" /></StackPanel>
                 </Button>
-                <Button Grid.Column="3" Classes="subtle header" Command="{Binding SortByCommand}" CommandParameter="{x:Static m:IssueSort.Project}">
+                <Button Grid.Column="3" Classes="subtle header wide" Command="{Binding SortByCommand}" CommandParameter="{x:Static m:IssueSort.Project}">
                     <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Project" />
                         <TextBlock Text="{Binding Descending, Converter={x:Static v:IssueConverters.Arrow}}" IsVisible="{Binding Sort, Converter={x:Static v:IssueConverters.EqualsParameter}, ConverterParameter={x:Static m:IssueSort.Project}}" /></StackPanel>
                 </Button>
-                <Button Grid.Column="4" Classes="subtle header" Command="{Binding SortByCommand}" CommandParameter="{x:Static m:IssueSort.Assignee}" ToolTip.Tip="Assignee">
+                <Button Grid.Column="4" Classes="subtle header wide" Command="{Binding SortByCommand}" CommandParameter="{x:Static m:IssueSort.Assignee}" ToolTip.Tip="Assignee">
                     <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Who" />
                         <TextBlock Text="{Binding Descending, Converter={x:Static v:IssueConverters.Arrow}}" IsVisible="{Binding Sort, Converter={x:Static v:IssueConverters.EqualsParameter}, ConverterParameter={x:Static m:IssueSort.Assignee}}" /></StackPanel>
                 </Button>
-                <Button Grid.Column="5" Classes="subtle header" Command="{Binding SortByCommand}" CommandParameter="{x:Static m:IssueSort.DueDate}">
+                <Button Grid.Column="5" Classes="subtle header wide" Command="{Binding SortByCommand}" CommandParameter="{x:Static m:IssueSort.DueDate}">
                     <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Due" />
                         <TextBlock Text="{Binding Descending, Converter={x:Static v:IssueConverters.Arrow}}" IsVisible="{Binding Sort, Converter={x:Static v:IssueConverters.EqualsParameter}, ConverterParameter={x:Static m:IssueSort.DueDate}}" /></StackPanel>
                 </Button>
-                <Button Grid.Column="6" Classes="subtle header" Command="{Binding SortByCommand}" CommandParameter="{x:Static m:IssueSort.Updated}">
+                <Button Grid.Column="6" Classes="subtle header wide" Command="{Binding SortByCommand}" CommandParameter="{x:Static m:IssueSort.Updated}">
                     <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="Updated" />
                         <TextBlock Text="{Binding Descending, Converter={x:Static v:IssueConverters.Arrow}}" IsVisible="{Binding Sort, Converter={x:Static v:IssueConverters.EqualsParameter}, ConverterParameter={x:Static m:IssueSort.Updated}}" /></StackPanel>
                 </Button>
@@ -87,10 +91,16 @@
                                 <ItemsControl ItemsSource="{Binding Group.Issues}" IsVisible="{Binding Section.IsExpanded}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="services:Issue">
-                                            <Button Classes="subtle" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                                    MinHeight="36" ToolTip.Tip="Open in Jira"
-                                                    Command="{Binding $parent[v:IssueListView].((vm:IssueBoardViewModel)DataContext).OpenIssueCommand}"
+                                            <Button Classes="subtle issuerow" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                    MinHeight="36" ToolTip.Tip="Double-click or press Enter to open in Jira"
+                                                    Command="{Binding $parent[v:IssueListView].((vm:IssueBoardViewModel)DataContext).SelectCommand}"
                                                     CommandParameter="{Binding}">
+                                                <v:Selection.IsSelected>
+                                                    <MultiBinding Converter="{x:Static v:IssueConverters.Same}">
+                                                        <Binding Path="Key" />
+                                                        <Binding Path="$parent[v:IssueListView].((vm:IssueBoardViewModel)DataContext).Selected.Key" />
+                                                    </MultiBinding>
+                                                </v:Selection.IsSelected>
                                                 <Grid Classes="row">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto" SharedSizeGroup="Type" />
@@ -112,16 +122,16 @@
                                                             <Run Text="{Binding Fields.Parent.Key}" /> <Run Text="{Binding Fields.Parent.Fields.Summary}" />
                                                         </TextBlock>
                                                     </StackPanel>
-                                                    <TextBlock Grid.Column="3" Classes="subtlest body-small" Text="{Binding Fields.Project.Name}" />
-                                                    <Panel Grid.Column="4" MinWidth="24">
+                                                    <TextBlock Grid.Column="3" Classes="subtlest body-small wide" Text="{Binding Fields.Project.Name}" />
+                                                    <Panel Grid.Column="4" MinWidth="24" Classes="wide">
                                                         <c:Avatar Classes="small" DisplayName="{Binding Fields.Assignee.DisplayName}"
                                                                   ToolTip.Tip="{Binding Fields.Assignee.DisplayName}"
                                                                   IsVisible="{Binding Fields.Assignee, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                     </Panel>
-                                                    <TextBlock Grid.Column="5" Classes="body-small" MinWidth="44"
-                                                               Classes.overdue="{Binding Fields.DueDate, Converter={x:Static v:IssueConverters.IsOverdue}}"
+                                                    <TextBlock Grid.Column="5" Classes="body-small wide" MinWidth="44"
+                                                               Classes.overdue="{Binding Converter={x:Static v:IssueConverters.IsOverdue}}"
                                                                Text="{Binding Fields.DueDate, Converter={x:Static v:IssueConverters.DueText}}" />
-                                                    <TextBlock Grid.Column="6" Classes="subtlest body-small" MinWidth="56"
+                                                    <TextBlock Grid.Column="6" Classes="subtlest body-small wide" MinWidth="56"
                                                                Text="{Binding Fields.Updated, Converter={x:Static v:IssueConverters.Relative}}"
                                                                ToolTip.Tip="{Binding Fields.Updated, Converter={x:Static v:IssueConverters.FullDate}}" />
                                                     <Panel Grid.Column="7" MinWidth="16">

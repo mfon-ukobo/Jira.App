@@ -6,7 +6,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Jira.App.Models;
 using Jira.App.Services;
 
 namespace Jira.App.ViewModels;
@@ -20,25 +19,47 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial string? UserName { get; set; }
     [ObservableProperty] public partial string? Status { get; set; }
 
-    /// <summary>Filters, sorts, groups and shows the issues. Keeps the user's choices when the site changes.</summary>
-    public IssueBoardViewModel Board { get; } = new();
+    public MainViewModel()
+    {
+        Pages =
+        [
+            new IssuePageViewModel("Assigned to me", JiraSearch.AssignedToMe, "open issue",
+                "Nothing open is assigned to you on this site."),
+            new IssuePageViewModel("Recently viewed", "issuekey in issueHistory() ORDER BY lastViewed DESC", "issue",
+                "Issues you open in Jira show up here.", limit: 50, sort: Models.IssueSort.JiraOrder),
+            new IssuePageViewModel("Reported by me", "reporter = currentUser() ORDER BY created DESC", "issue",
+                "You haven't reported any issues on this site.", limit: 200, sort: Models.IssueSort.Created, descending: true),
+        ];
+        SelectedPage = Pages[0];
+        Search = new IssueSearchViewModel(SearchSiteAsync, issue => Pages[0].Board.OpenIssueCommand.Execute(issue));
+    }
 
-    /// <summary>Open issues assigned to the user on SelectedSite; null until loaded.</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(OpenCount), nameof(InProgressCount), nameof(ToDoCount),
-         nameof(OverdueCount), nameof(DueSoonCount), nameof(HasNoIssues), nameof(HasIssues))]
-    public partial IReadOnlyList<Issue>? Issues { get; set; }
+    /// <summary>The sidebar: each page is a query with its own board, filters and view.</summary>
+    public IReadOnlyList<IssuePageViewModel> Pages { get; }
+    [ObservableProperty] public partial IssuePageViewModel SelectedPage { get; set; }
 
-    public int OpenCount => Issues?.Count ?? 0;
-    public int InProgressCount => Issues?.Count(i => i.Fields.Status.StatusCategory.Key == "indeterminate") ?? 0;
-    public int ToDoCount => OpenCount - InProgressCount;
-    public int OverdueCount => Issues?.Count(i => IssueQuery.IsOverdue(i, Today)) ?? 0;
-    public int DueSoonCount => Issues?.Count(i => IssueQuery.IsDueWithinAWeek(i, Today)) ?? 0;
-    public bool HasNoIssues => Issues is { Count: 0 };
-    public bool HasIssues => Issues is { Count: > 0 };
+    /// <summary>The title-bar search: every issue on the selected site, not just the ones on a page.</summary>
+    public IssueSearchViewModel Search { get; }
 
-    static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+    async Task<IReadOnlyList<Issue>> SearchSiteAsync(string text, CancellationToken ct) =>
+        SelectedSite is { } site && _session is { } session
+            ? await JiraSearch.FindAsync(site, text, session, ct)
+            : [];
 
-    partial void OnIssuesChanged(IReadOnlyList<Issue>? value) => Board.Issues = value ?? [];
+    string? _myAccountId;
+
+    /// <summary>Re-reads every page's LoadedAt so "Updated 5m ago" keeps up with the clock. Called by the window's timer.</summary>
+    public void Tick()
+    {
+        foreach (var page in Pages) page.Tick();
+    }
+
+    async partial void OnSelectedPageChanged(IssuePageViewModel value)
+    {
+        // The sidebar list can briefly report no selection while it rebuilds.
+        if (value is { IsLoaded: false, IsLoading: false } && SelectedSite is { } site && _session is { } session)
+            await LoadPageAsync(value, site, session);
+    }
 
     public bool IsLoggedIn => Sites.Count > 0;
 
@@ -102,7 +123,6 @@ public partial class MainViewModel : ViewModelBase
         Sites = [];
         OnPropertyChanged(nameof(IsLoggedIn));
         SelectedSite = null;
-        Issues = null;
         Status = reason;
     }
 
@@ -143,29 +163,56 @@ public partial class MainViewModel : ViewModelBase
     async partial void OnSelectedSiteChanged(JiraSite? value)
     {
         UserName = null;
-        Issues = null;
+        _myAccountId = null;
+        var issues = value is not null && _session is not null ? new JiraIssues(value, _session, () => _myAccountId) : null;
+        foreach (var page in Pages)
+        {
+            page.Reset();
+            page.Board.SiteUrl = value?.Url; // Before loading, so issues never open on the previous site.
+            page.Board.DetailsFactory = issues is null ? null : issue => new IssueDetailsViewModel(issue, issues,
+                changed: fresh => { foreach (var p in Pages) p.Board.Replace(fresh); },
+                requestWriteAccess: () => SignOut("Sign in again and allow Jira.App to make changes, so you can change status, comment and reassign."));
+        }
+        Search.Reset();
+        Search.Placeholder = value is null ? "Search issues" : $"Search {value.Name}";
         if (value is null || _session is null) return;
         Persist(value.Id);
-        await LoadAsync(value, _session);
+        await Task.WhenAll(LoadMyselfAsync(value, _session), LoadPageAsync(SelectedPage, value, _session));
     }
 
     [RelayCommand]
     Task RefreshAsync() =>
-        SelectedSite is { } site && _session is { } session ? LoadAsync(site, session) : Task.CompletedTask;
+        SelectedSite is { } site && _session is { } session ? LoadPageAsync(SelectedPage, site, session) : Task.CompletedTask;
 
-    async Task LoadAsync(JiraSite site, AtlassianSession session)
+    async Task LoadMyselfAsync(JiraSite site, AtlassianSession session)
     {
-        Status = $"Loading your issues on {site.Name}…";
         try
         {
-            var me = session.GetAsync<Myself>($"https://api.atlassian.com/ex/jira/{site.Id}/rest/api/3/myself");
-            var issues = JiraSearch.SearchAsync(site, JiraSearch.AssignedToMe, session);
-            await Task.WhenAll(me, issues);
+            var me = await session.GetAsync<Myself>($"https://api.atlassian.com/ex/jira/{site.Id}/rest/api/3/myself");
+            if (SelectedSite != site) return;
+            UserName = me.DisplayName;
+            _myAccountId = me.AccountId;
+        }
+        catch (Exception) when (SelectedSite != site)
+        {
+        }
+        catch (HttpRequestException)
+        {
+            // The page load reports the failure; the name is only decoration.
+        }
+    }
+
+    async Task LoadPageAsync(IssuePageViewModel page, JiraSite site, AtlassianSession session)
+    {
+        page.IsLoading = true;
+        Status = $"Loading {page.Title.ToLowerInvariant()} on {site.Name}…";
+        try
+        {
+            var issues = await JiraSearch.SearchAsync(site, page.Jql, session, limit: page.Limit);
             if (SelectedSite != site) return; // The user picked another site while this one loaded.
-            UserName = me.Result.DisplayName;
-            Board.SiteUrl = site.Url;
-            Issues = issues.Result;
-            Status = null;
+            page.Board.Issues = issues;
+            page.LoadedAt = DateTimeOffset.Now;
+            if (SelectedPage == page) Status = null;
         }
         catch (TokenRejectedException)
         {
@@ -174,9 +221,13 @@ public partial class MainViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            if (SelectedSite == site) Status = $"Could not reach {site.Name}: {e.Message}";
+            if (SelectedSite == site && SelectedPage == page) Status = $"Could not reach {site.Name}: {e.Message}";
+        }
+        finally
+        {
+            page.IsLoading = false;
         }
     }
 
-    record Myself(string DisplayName);
+    record Myself(string DisplayName, string? AccountId);
 }

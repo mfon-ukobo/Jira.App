@@ -38,4 +38,18 @@
     <Style Selector="Button.issuecard:pressed Border.card">
         <Setter Property="Background" Value="{DynamicResource elevation.surface.raised.pressed}" />
     </Style>
+
+    <!-- Selected quick-view tab and selected list row: the design system's "selected" colours. -->
+    <Style Selector="Button.selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource color.background.selected}" />
+        <Setter Property="Foreground" Value="{DynamicResource color.text.selected}" />
+    </Style>
+    <Style Selector="Button.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource color.background.selected.hovered}" />
+        <Setter Property="Foreground" Value="{DynamicResource color.text.selected}" />
+    </Style>
+    <Style Selector="Button.issuecard.selected Border.card">
+        <Setter Property="BorderBrush" Value="{DynamicResource color.border.selected}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
 </Styles>

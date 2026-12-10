@@ -4,6 +4,7 @@
         xmlns:services="using:Jira.App.Services"
         xmlns:v="using:Jira.App.Views"
         xmlns:c="clr-namespace:DesignSystem.Controls;assembly=DesignSystem"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
@@ -12,6 +13,9 @@
         Icon="/Assets/avalonia-logo.ico"
         Width="1280" Height="820" MinWidth="960" MinHeight="640"
         WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="44"
+        chrome:WindowDrawnDecorations.TitleBarDecorations="MinimizeButton, MaximizeButton, CloseButton"
         Title="Jira.App">
 
     <Design.DataContext>
@@ -20,76 +24,123 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
+    <DockPanel>
+        <!-- Title bar: drag anywhere on it to move the window; the search box takes clicks and keys. -->
+        <Border DockPanel.Dock="Top" Height="44" Background="{StaticResource brand.titlebar}"
+                chrome:WindowDecorationProperties.ElementRole="TitleBar">
+            <!-- Right margin keeps clear of the minimise / maximise / close buttons drawn over the bar. -->
+            <Grid ColumnDefinitions="*,Auto,*" Margin="14,0,150,0">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <v:AppMark Width="22" Height="22" />
+                    <TextBlock Text="Jira.App" Foreground="White" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+                </StackPanel>
+                <Panel Grid.Column="1" Width="560" VerticalAlignment="Center" IsVisible="{Binding IsLoggedIn}"
+                       chrome:WindowDecorationProperties.ElementRole="User">
+                    <v:IssueSearchBox x:Name="SearchBox" DataContext="{Binding Search}"
+                                      chrome:WindowDecorationProperties.ElementRole="User" />
+                </Panel>
+            </Grid>
+        </Border>
+
     <Panel>
         <v:LoginView IsVisible="{Binding !IsLoggedIn}" />
 
-        <DockPanel Margin="24" IsVisible="{Binding IsLoggedIn}">
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto,Auto" Margin="0,0,0,16">
-                <TextBlock Classes="heading-large" Text="Assigned to me" VerticalAlignment="Center" />
-                <ComboBox Grid.Column="1" Width="260" Margin="0,0,12,0"
-                          ItemsSource="{Binding Sites}" SelectedItem="{Binding SelectedSite}">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="services:JiraSite">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Name}" />
-                                <TextBlock Classes="subtlest body-small" Text="{Binding Url}" />
-                            </StackPanel>
+        <DockPanel IsVisible="{Binding IsLoggedIn}">
+        <!-- Sidebar: one entry per page, each with how many issues it holds once loaded. -->
+        <Border DockPanel.Dock="Left" Width="200" Padding="12,24" Background="{DynamicResource elevation.surface.sunken}"
+                BorderBrush="{DynamicResource color.border}" BorderThickness="0,0,1,0">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="subtlest body-small" FontWeight="SemiBold" Text="YOU" Margin="8,0,0,4" />
+                <ListBox Classes="side-nav" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
+                         AutomationProperties.Name="Pages">
+                    <ListBox.Styles>
+                        <Style Selector="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                    </ListBox.Styles>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IssuePageViewModel">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="subtlest body-small" VerticalAlignment="Center"
+                                           Margin="8,0,0,0" Text="{Binding CountText}" />
+                            </Grid>
                         </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-                <c:Avatar Grid.Column="2" Classes="small" Margin="0,0,12,0" DisplayName="{Binding UserName}"
-                          ToolTip.Tip="{Binding UserName, StringFormat='Signed in as {0}'}"
-                          IsVisible="{Binding UserName, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <Button Grid.Column="3" Classes="subtle" Content="Refresh" Margin="0,0,4,0"
-                        Command="{Binding RefreshCommand}" />
-                <Button Grid.Column="4" Classes="subtle" Content="Log out" Command="{Binding LogoutCommand}" />
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+        </Border>
+
+        <DockPanel Margin="24">
+            <!-- Page header: what this is and how fresh it is; the site and sign-out live in the account menu. -->
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,16">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Classes="heading-large" Text="{Binding SelectedPage.Title}" VerticalAlignment="Center" />
+                    <TextBlock Classes="subtle" Text="{Binding SelectedPage.Summary}" VerticalAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Classes="subtlest body-small" VerticalAlignment="Center" Margin="0,0,4,0"
+                           Text="{Binding SelectedPage.LoadedAt, Converter={x:Static v:IssueConverters.Relative}, StringFormat='Updated {0}'}"
+                           IsVisible="{Binding SelectedPage.LoadedAt, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <Button Grid.Column="2" Classes="subtle" Width="32" Height="32" Padding="0" Margin="0,0,8,0"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh (R)" AutomationProperties.Name="Refresh">
+                    <Path Width="16" Height="16" Stretch="Uniform" StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round"
+                          Stroke="{DynamicResource color.icon}" Data="M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7" />
+                </Button>
+                <Button Grid.Column="3" Classes="subtle" Padding="6,4" ToolTip.Tip="Switch site or log out"
+                        AutomationProperties.Name="Account">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Avatar Classes="small" DisplayName="{Binding UserName}"
+                                  IsVisible="{Binding UserName, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Text="{Binding SelectedSite.Name}" VerticalAlignment="Center" />
+                        <TextBlock Text="▾" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                            <StackPanel MinWidth="280" Spacing="8">
+                                <StackPanel IsVisible="{Binding UserName, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <TextBlock Classes="subtlest body-small" Text="Signed in as" />
+                                    <TextBlock Text="{Binding UserName}" FontWeight="SemiBold" />
+                                </StackPanel>
+                                <Border Height="1" Background="{DynamicResource color.border}" />
+                                <TextBlock Classes="subtlest body-small" Text="Jira site" />
+                                <ListBox Classes="side-nav" ItemsSource="{Binding Sites}" SelectedItem="{Binding SelectedSite}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="services:JiraSite">
+                                            <StackPanel Margin="0,4">
+                                                <TextBlock Text="{Binding Name}" />
+                                                <TextBlock Classes="subtlest body-small" Text="{Binding Url}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <Border Height="1" Background="{DynamicResource color.border}" />
+                                <Button Classes="subtle" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                        Content="Log out" Command="{Binding LogoutCommand}" />
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
             </Grid>
 
             <TextBlock DockPanel.Dock="Top" Classes="subtle body-small" TextWrapping="Wrap" Margin="0,0,0,12"
                        Text="{Binding Status}"
                        IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,16"
-                        IsVisible="{Binding Issues, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <Border Classes="card" MinWidth="130">
-                    <StackPanel>
-                        <TextBlock Classes="heading-xlarge" Text="{Binding OpenCount}" />
-                        <TextBlock Classes="subtle" Text="Open" />
-                    </StackPanel>
-                </Border>
-                <Border Classes="card" MinWidth="130">
-                    <StackPanel>
-                        <TextBlock Classes="heading-xlarge" Text="{Binding InProgressCount}" />
-                        <c:Lozenge Text="In progress" Appearance="InProgress" />
-                    </StackPanel>
-                </Border>
-                <Border Classes="card" MinWidth="130">
-                    <StackPanel>
-                        <TextBlock Classes="heading-xlarge" Text="{Binding ToDoCount}" />
-                        <c:Lozenge Text="To do" />
-                    </StackPanel>
-                </Border>
-                <Border Classes="card" MinWidth="130">
-                    <StackPanel>
-                        <TextBlock Classes="heading-xlarge" Text="{Binding OverdueCount}" />
-                        <c:Lozenge Text="Overdue" Appearance="Removed" />
-                    </StackPanel>
-                </Border>
-                <Border Classes="card" MinWidth="130">
-                    <StackPanel>
-                        <TextBlock Classes="heading-xlarge" Text="{Binding DueSoonCount}" />
-                        <c:Lozenge Text="Due in 7 days" Appearance="Moved" />
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-
-            <TextBlock DockPanel.Dock="Top" Classes="subtle" IsVisible="{Binding HasNoIssues}"
-                       Text="Nothing open is assigned to you on this site." />
-
-            <Panel IsVisible="{Binding HasIssues}">
-                <v:IssueBoardView DataContext="{Binding Board}" />
-            </Panel>
+            <!-- Re-created per page; each page's board keeps its own filters and view. -->
+            <ContentControl Content="{Binding SelectedPage}">
+                <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:IssuePageViewModel">
+                        <Panel>
+                            <TextBlock Classes="subtle" IsVisible="{Binding HasNoIssues}" Text="{Binding EmptyText}" />
+                            <v:IssueBoardView DataContext="{Binding Board}" IsVisible="{Binding $parent[Panel].((vm:IssuePageViewModel)DataContext).HasIssues}" />
+                        </Panel>
+                    </DataTemplate>
+                </ContentControl.ContentTemplate>
+            </ContentControl>
+        </DockPanel>
         </DockPanel>
     </Panel>
+    </DockPanel>
 
 </Window>

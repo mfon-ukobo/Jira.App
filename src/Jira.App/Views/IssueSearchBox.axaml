@@ -1,0 +1,90 @@
+<!--
+  Search box with a results dropdown, styled for a dark title bar. DataContext: IssueSearchViewModel.
+  Keys: ↑/↓ move, Enter opens, Esc closes then clears. Call FocusSearch() for a shortcut such as Ctrl+K.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Jira.App.ViewModels"
+             xmlns:services="using:Jira.App.Services"
+             xmlns:c="clr-namespace:DesignSystem.Controls;assembly=DesignSystem"
+             x:Class="Jira.App.Views.IssueSearchBox"
+             x:DataType="vm:IssueSearchViewModel">
+    <UserControl.Resources>
+        <!-- The theme's text-box colours, replaced here so the box reads on the dark bar in light and dark themes. -->
+        <SolidColorBrush x:Key="TextControlBackground" Color="#24FFFFFF" />
+        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#33FFFFFF" />
+        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#40FFFFFF" />
+        <SolidColorBrush x:Key="TextControlForeground" Color="White" />
+        <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="White" />
+        <SolidColorBrush x:Key="TextControlForegroundFocused" Color="White" />
+        <SolidColorBrush x:Key="TextControlBorderBrush" Color="#1FFFFFFF" />
+        <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#40FFFFFF" />
+        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#99FFFFFF" />
+        <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#C7FFFFFF" />
+        <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#D9FFFFFF" />
+        <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#99FFFFFF" />
+    </UserControl.Resources>
+
+    <Panel>
+        <TextBox x:Name="Box" Text="{Binding Query}" PlaceholderText="{Binding Placeholder}"
+                 Height="30" MinHeight="30" Padding="4,0" FontSize="13" CornerRadius="6" BorderThickness="1"
+                 VerticalContentAlignment="Center" CaretBrush="White"
+                 AutomationProperties.Name="Search issues">
+            <TextBox.InnerLeftContent>
+                <Path Margin="10,0,4,0" Width="14" Height="14" VerticalAlignment="Center"
+                      Data="M6.5 1.5a5 5 0 1 0 0 10a5 5 0 1 0 0-10z M10.3 10.3l3.7 3.7"
+                      Stroke="#D9FFFFFF" StrokeThickness="1.6" StrokeLineCap="Round" />
+            </TextBox.InnerLeftContent>
+            <TextBox.InnerRightContent>
+                <Border Classes="kbd" Margin="0,0,6,0" Background="#1AFFFFFF" BorderBrush="#33FFFFFF" VerticalAlignment="Center">
+                    <TextBlock Text="Ctrl K" Foreground="#D9FFFFFF" />
+                </Border>
+            </TextBox.InnerRightContent>
+        </TextBox>
+
+        <Popup x:Name="Dropdown" PlacementTarget="{Binding #Box}" Placement="BottomEdgeAlignedLeft" VerticalOffset="6"
+               IsOpen="{Binding IsOpen, Mode=TwoWay}" IsLightDismissEnabled="True"
+               OverlayInputPassThroughElement="{Binding #Box}">
+            <Border Classes="overlay" Padding="6" Width="{Binding #Box.Bounds.Width}" MinWidth="480">
+                <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto" Margin="8,4,8,0">
+                        <TextBlock Classes="subtlest body-small" FontWeight="SemiBold" Text="ISSUES" />
+                        <TextBlock Grid.Column="1" Classes="subtlest body-small" Text="Searching…" IsVisible="{Binding IsSearching}" />
+                    </Grid>
+                    <ProgressBar IsIndeterminate="True" Height="2" MinHeight="2" Margin="8,0" IsVisible="{Binding IsSearching}" />
+
+                    <TextBlock Classes="subtle" Margin="8,6" TextWrapping="Wrap" Text="{Binding Message}"
+                               IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                    <ListBox x:Name="ResultList" Classes="issues" MaxHeight="420" IsVisible="{Binding HasResults}" Grid.IsSharedSizeScope="True"
+                             ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="services:Issue">
+                                <Grid ToolTip.Tip="Open in Jira">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Key" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <c:IssueTypeIcon Kind="{Binding Fields.IssueType.Name}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Classes="subtle" Text="{Binding Key}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <TextBlock Text="{Binding Fields.Summary}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="subtlest body-small" Text="{Binding Fields.Project.Name}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <c:Lozenge Grid.Column="3" Text="{Binding Fields.Status.Name}" VerticalAlignment="Center"
+                                               Appearance="{Binding Fields.Status.StatusCategory.Key, Converter={x:Static c:Lozenge.StatusCategory}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Border Height="1" Margin="0,2,0,0" Background="{DynamicResource color.border}" />
+                    <TextBlock Classes="subtlest body-small" Margin="8,2,8,4"
+                               Text="↑ ↓ to move   ·   Enter to open in Jira   ·   Esc to close" />
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Panel>
+</UserControl>

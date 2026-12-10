@@ -22,8 +22,10 @@ public static class AtlassianOAuth
 {
     // Must match the callback URL registered for the app at developer.atlassian.com exactly.
     public const string RedirectUri = "http://localhost:8765/callback";
+    /// <summary>Lets the app change issues: status, comments, assignee. The app must have it in the developer console.</summary>
+    public const string WriteScope = "write:jira-work";
     // offline_access returns a refresh token, so the login survives restarts.
-    const string Scopes = "read:jira-work read:jira-user offline_access";
+    const string Scopes = "read:jira-work write:jira-work read:jira-user offline_access";
 
     public static readonly HttpClient Http = new();
 
@@ -108,13 +110,23 @@ public static class AtlassianOAuth
             : throw new InvalidOperationException("No authorization code in callback.");
     }
 
-    public static async Task<T> GetAsync<T>(string url, string accessToken, CancellationToken ct = default)
+    public static async Task<T> GetAsync<T>(string url, string accessToken, CancellationToken ct = default) =>
+        (await SendAsync<T>(HttpMethod.Get, url, null, accessToken, ct))!;
+
+    /// <summary>
+    /// Sends <paramref name="body"/> as JSON (none when null) and reads a T back; default for "204 No Content".
+    /// Failures throw JiraRequestException carrying the status and Jira's own error message.
+    /// </summary>
+    public static async Task<T?> SendAsync<T>(HttpMethod method, string url, object? body, string accessToken, CancellationToken ct = default)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        using var request = new HttpRequestMessage(method, url);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        if (body is not null) request.Content = JsonContent.Create(body);
         using var response = await Http.SendAsync(request, ct);
-        response.EnsureSuccessStatusCode();
-        return (await response.Content.ReadFromJsonAsync<T>(ct))!;
+        if (!response.IsSuccessStatusCode)
+            throw new JiraRequestException(response.StatusCode, JiraRequestException.ReadMessage(await response.Content.ReadAsStringAsync(ct)));
+        if (response.StatusCode == HttpStatusCode.NoContent || response.Content.Headers.ContentLength == 0) return default;
+        return await response.Content.ReadFromJsonAsync<T>(ct);
     }
 
     static void Respond(HttpListenerContext ctx, string message)
@@ -128,10 +140,36 @@ public static class AtlassianOAuth
 
 }
 
-/// <summary>ExpiresIn is the access token's lifetime in seconds (Atlassian issues 3600).</summary>
+/// <summary>ExpiresIn is the access token's lifetime in seconds (Atlassian issues 3600). Scope lists what was granted.</summary>
 public record Tokens(
     [property: JsonPropertyName("access_token")] string AccessToken,
     [property: JsonPropertyName("refresh_token")] string? RefreshToken,
-    [property: JsonPropertyName("expires_in")] int ExpiresIn = 3600);
+    [property: JsonPropertyName("expires_in")] int ExpiresIn = 3600,
+    [property: JsonPropertyName("scope")] string? Scope = null);
+
+/// <summary>A Jira API call that failed. Message is Jira's own explanation when it gave one.</summary>
+public class JiraRequestException(HttpStatusCode status, string message) : HttpRequestException(message, null, status)
+{
+    /// <summary>Pulls errorMessages and field errors out of a Jira error body; falls back to the raw text.</summary>
+    public static string ReadMessage(string body)
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(body);
+            var parts = new List<string>();
+            if (doc.RootElement.TryGetProperty("errorMessages", out var messages))
+                foreach (var m in messages.EnumerateArray()) parts.Add(m.GetString() ?? "");
+            if (doc.RootElement.TryGetProperty("errors", out var errors) && errors.ValueKind == System.Text.Json.JsonValueKind.Object)
+                foreach (var e in errors.EnumerateObject()) parts.Add($"{e.Name}: {e.Value.GetString()}");
+            if (doc.RootElement.TryGetProperty("message", out var message)) parts.Add(message.GetString() ?? "");
+            parts.RemoveAll(string.IsNullOrWhiteSpace);
+            if (parts.Count > 0) return string.Join(" ", parts);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+        }
+        return string.IsNullOrWhiteSpace(body) ? "No details from Jira." : body.Trim();
+    }
+}
 
 public class TokenRejectedException(string message) : Exception(message);

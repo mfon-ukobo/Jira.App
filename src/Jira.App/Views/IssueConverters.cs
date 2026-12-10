@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Avalonia.Data.Converters;
 
@@ -9,6 +10,13 @@ namespace Jira.App.Views;
 public static partial class IssueConverters
 {
     static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+
+    /// <summary>True when every value is the same and not null: a row's key against the selected issue's key.</summary>
+    public static readonly IMultiValueConverter Same = new FuncMultiValueConverter<object?, bool>(values =>
+    {
+        var all = values.ToList();
+        return all.Count > 1 && all[0] is not null && all.All(v => Equals(v, all[0]));
+    });
 
     /// <summary>Enum names for menus: DueDate → "Due date".</summary>
     public static readonly IValueConverter Humanize = new FuncValueConverter<object?, string>(v =>
@@ -35,7 +43,9 @@ public static partial class IssueConverters
     public static readonly IValueConverter DueText = new FuncValueConverter<DateOnly?, string?>(d =>
         d?.ToString(d.Value.Year == Today.Year ? "MMM d" : "MMM d, yyyy", CultureInfo.CurrentCulture));
 
-    public static readonly IValueConverter IsOverdue = new FuncValueConverter<DateOnly?, bool>(d => d < Today);
+    /// <summary>Binds to the whole issue: a finished issue is never shown as overdue.</summary>
+    public static readonly IValueConverter IsOverdue =
+        new FuncValueConverter<Jira.App.Services.Issue?, bool>(i => i is not null && Jira.App.Models.IssueQuery.IsOverdue(i, Today));
 
     public static readonly IValueConverter Chevron = new FuncValueConverter<bool?, string>(open => open == true ? "▾" : "▸");
 

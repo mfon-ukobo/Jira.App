@@ -65,9 +65,15 @@
                                                 </ItemsControl.ItemsPanel>
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="services:Issue">
-                                                        <Button Classes="issuecard" ToolTip.Tip="Open in Jira"
-                                                                Command="{Binding $parent[v:IssueKanbanView].((vm:IssueBoardViewModel)DataContext).OpenIssueCommand}"
+                                                        <Button Classes="issuecard" ToolTip.Tip="Double-click or press Enter to open in Jira"
+                                                                Command="{Binding $parent[v:IssueKanbanView].((vm:IssueBoardViewModel)DataContext).SelectCommand}"
                                                                 CommandParameter="{Binding}">
+                                                            <v:Selection.IsSelected>
+                                                                <MultiBinding Converter="{x:Static v:IssueConverters.Same}">
+                                                                    <Binding Path="Key" />
+                                                                    <Binding Path="$parent[v:IssueKanbanView].((vm:IssueBoardViewModel)DataContext).Selected.Key" />
+                                                                </MultiBinding>
+                                                            </v:Selection.IsSelected>
                                                             <Border Classes="card" Padding="10">
                                                                 <StackPanel Spacing="8">
                                                                     <TextBlock Classes="subtlest body-small" TextTrimming="CharacterEllipsis"
@@ -92,7 +98,7 @@
                                                                             <TextBlock Classes="subtle body-small" VerticalAlignment="Center" Text="{Binding Key}" />
                                                                         </StackPanel>
                                                                         <TextBlock Grid.Column="2" Classes="body-small" VerticalAlignment="Center" Margin="0,0,8,0"
-                                                                                   Classes.overdue="{Binding Fields.DueDate, Converter={x:Static v:IssueConverters.IsOverdue}}"
+                                                                                   Classes.overdue="{Binding Converter={x:Static v:IssueConverters.IsOverdue}}"
                                                                                    Text="{Binding Fields.DueDate, Converter={x:Static v:IssueConverters.DueText}}"
                                                                                    ToolTip.Tip="Due date" />
                                                                         <c:PriorityIcon Grid.Column="3" Margin="0,0,8,0" Kind="{Binding Fields.Priority.Name}"

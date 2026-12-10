@@ -5,9 +5,13 @@ using Jira.App.Services;
 
 namespace Jira.App.Models;
 
-public enum IssueSort { Priority, Updated, Created, DueDate, Key, Summary, Status, Project, Assignee }
+/// <summary>JiraOrder keeps the order Jira returned (e.g. most recently viewed first).</summary>
+public enum IssueSort { Priority, Updated, Created, DueDate, Key, Summary, Status, Project, Assignee, JiraOrder }
 
 public enum IssueGrouping { None, Status, Project, Type, Priority, Assignee, Parent, DueDate }
+
+/// <summary>The one-click views above a board, each a fixed slice of the open issues.</summary>
+public enum QuickView { All, InProgress, ToDo, Done, Overdue, DueSoon }
 
 /// <summary>A run of issues under one heading. Title is null when the issues are not grouped.</summary>
 public record IssueGroup(string? Title, IReadOnlyList<Issue> Issues)
@@ -31,6 +35,7 @@ public static class IssueQuery
     /// <summary>Sorts by the chosen key. Issues missing that value (no due date, no priority…) always go last.</summary>
     public static List<Issue> Sort(IEnumerable<Issue> issues, IssueSort sort, bool descending)
     {
+        if (sort == IssueSort.JiraOrder) return descending ? issues.Reverse().ToList() : issues.ToList();
         Func<Issue, IComparable?> key = sort switch
         {
             IssueSort.Priority => i => i.Fields.Priority is { } p ? PriorityRank(p.Name) : null,
@@ -89,10 +94,23 @@ public static class IssueQuery
             .Any(s => s?.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase) == true);
     }
 
-    public static bool IsOverdue(Issue issue, DateOnly today) => issue.Fields.DueDate < today;
+    public static bool IsDone(Issue issue) => issue.Fields.Status.StatusCategory.Key == "done";
+
+    /// <summary>Finished work is never overdue or due, whatever its due date says.</summary>
+    public static bool IsOverdue(Issue issue, DateOnly today) => !IsDone(issue) && issue.Fields.DueDate < today;
 
     public static bool IsDueWithinAWeek(Issue issue, DateOnly today) =>
-        issue.Fields.DueDate is { } due && due >= today && due <= today.AddDays(7);
+        !IsDone(issue) && issue.Fields.DueDate is { } due && due >= today && due <= today.AddDays(7);
+
+    public static bool InView(Issue issue, QuickView view, DateOnly today) => view switch
+    {
+        QuickView.InProgress => issue.Fields.Status.StatusCategory.Key == "indeterminate",
+        QuickView.ToDo => issue.Fields.Status.StatusCategory.Key is not ("indeterminate" or "done"),
+        QuickView.Done => IsDone(issue),
+        QuickView.Overdue => IsOverdue(issue, today),
+        QuickView.DueSoon => IsDueWithinAWeek(issue, today),
+        _ => true,
+    };
 
     static (int Rank, string Title) GroupOf(Issue i, IssueGrouping by, DateOnly today) => by switch
     {

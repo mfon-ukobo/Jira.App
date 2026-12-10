@@ -1,6 +1,8 @@
 <!--
-  Reusable issue browser: search, filters, grouping, sorting, and a list/kanban switch over IssueListView and
-  IssueKanbanView. DataContext: IssueBoardViewModel. Usage on any page: <v:IssueBoardView DataContext="{Binding Board}" />
+  Reusable issue browser: quick views, search, filters, grouping, sorting, a list/kanban switch over IssueListView and
+  IssueKanbanView, and a details panel for the selected issue. DataContext: IssueBoardViewModel.
+  Keys (while no text box has focus): J/K or arrows move, Enter or O opens in Jira, Esc closes details, / filters.
+  Usage on any page: <v:IssueBoardView DataContext="{Binding Board}" />
 -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -10,6 +12,7 @@
              x:Class="Jira.App.Views.IssueBoardView"
              x:DataType="vm:IssueBoardViewModel">
     <UserControl.Styles>
+        <StyleInclude Source="avares://Jira.App/Views/IssueStyles.axaml" />
         <Style Selector="WrapPanel.toolbar > :is(Control)">
             <Setter Property="Margin" Value="0,0,8,8" />
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -17,10 +20,33 @@
     </UserControl.Styles>
 
     <DockPanel>
+        <!-- Quick views: one click for the slices people check most, each with its count. -->
+        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Views}" Margin="0,0,0,12">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:QuickViewTab">
+                    <Button Classes="subtle" Classes.selected="{Binding IsSelected}"
+                            Command="{Binding $parent[v:IssueBoardView].((vm:IssueBoardViewModel)DataContext).ShowViewCommand}"
+                            CommandParameter="{Binding View}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{Binding Label}" FontWeight="Medium" />
+                            <TextBlock Text="{Binding Count}" FontSize="12" Opacity="0.75" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
             <WrapPanel Classes="toolbar">
-                <TextBox Width="240" PlaceholderText="Search issues…"
-                         ToolTip.Tip="Matches key, summary, assignee, parent and labels" Text="{Binding SearchText}" />
+                <TextBox x:Name="FilterBox" Width="260" PlaceholderText="Filter these issues…"
+                         ToolTip.Tip="Matches key, summary, assignee, parent and labels" Text="{Binding SearchText}">
+                    <TextBox.InnerRightContent>
+                        <Border Classes="kbd" Margin="0,0,6,0" VerticalAlignment="Center"><TextBlock Text="/" /></Border>
+                    </TextBox.InnerRightContent>
+                </TextBox>
 
                 <!-- One dropdown per facet; each lists the values present, with counts. -->
                 <ItemsControl ItemsSource="{Binding Facets}">
@@ -68,45 +94,79 @@
                         IsVisible="{Binding IsFiltered}" />
             </WrapPanel>
 
-            <!-- List / board switch. -->
+            <!-- How the issues are laid out: grouping and order live in one menu, out of the way. -->
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                <Button Classes="subtle">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="Display" />
+                        <TextBlock Text="▾" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="12" MinWidth="280">
+                                <TextBlock Classes="subtle" Text="Group by" VerticalAlignment="Center" />
+                                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                                          ItemsSource="{x:Static vm:IssueBoardViewModel.GroupOptions}" SelectedItem="{Binding GroupBy}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="m:IssueGrouping">
+                                            <TextBlock Text="{Binding Converter={x:Static v:IssueConverters.Humanize}}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsGrouped}">
+                                    <Button Classes="subtle compact" Content="Collapse all" Command="{Binding CollapseAllCommand}" />
+                                    <Button Classes="subtle compact" Content="Expand all" Command="{Binding ExpandAllCommand}" />
+                                </StackPanel>
+                                <TextBlock Grid.Row="2" Classes="subtle" Text="Sort by" VerticalAlignment="Center" />
+                                <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch"
+                                          ItemsSource="{x:Static vm:IssueBoardViewModel.SortOptions}" SelectedItem="{Binding Sort}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="m:IssueSort">
+                                            <TextBlock Text="{Binding Converter={x:Static v:IssueConverters.Humanize}}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Button Grid.Row="3" Grid.Column="1" Classes="subtle compact" Command="{Binding ToggleDirectionCommand}"
+                                        ToolTip.Tip="Reverse the order"
+                                        Content="{Binding Descending, Converter={x:Static v:IssueConverters.DirectionText}}" />
+                            </Grid>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
                 <ToggleButton Content="List" IsChecked="{Binding IsList}" />
                 <ToggleButton Content="Board" IsChecked="{Binding IsKanban}" />
             </StackPanel>
         </Grid>
 
-        <WrapPanel DockPanel.Dock="Top" Classes="toolbar">
-            <TextBlock Classes="subtle body-small" Text="Group by" />
-            <ComboBox ItemsSource="{x:Static vm:IssueBoardViewModel.GroupOptions}" SelectedItem="{Binding GroupBy}" MinWidth="140">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="m:IssueGrouping">
-                        <TextBlock Text="{Binding Converter={x:Static v:IssueConverters.Humanize}}" />
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-            <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsGrouped}">
-                <Button Classes="subtle" Content="Collapse all" Command="{Binding CollapseAllCommand}" />
-                <Button Classes="subtle" Content="Expand all" Command="{Binding ExpandAllCommand}" />
-            </StackPanel>
-            <TextBlock Classes="subtle body-small" Margin="8,0,8,8" Text="Sort by" />
-            <ComboBox ItemsSource="{x:Static vm:IssueBoardViewModel.SortOptions}" SelectedItem="{Binding Sort}" MinWidth="140">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="m:IssueSort">
-                        <TextBlock Text="{Binding Converter={x:Static v:IssueConverters.Humanize}}" />
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-            <Button Classes="subtle" Command="{Binding ToggleDirectionCommand}" ToolTip.Tip="Reverse the order"
-                    Content="{Binding Descending, Converter={x:Static v:IssueConverters.DirectionText}}" />
-            <TextBlock Classes="subtlest body-small" Margin="8,0,8,8" Text="{Binding CountText}" />
+        <!-- What is shown, and the keys that work here. -->
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" ItemSpacing="16">
+            <WrapPanel.Styles>
+                <Style Selector="StackPanel.hint">
+                    <Setter Property="Orientation" Value="Horizontal" />
+                    <Setter Property="Spacing" Value="4" />
+                </Style>
+                <Style Selector="StackPanel.hint > TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource color.text.subtlest}" />
+                    <Setter Property="FontSize" Value="12" />
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                </Style>
+            </WrapPanel.Styles>
+            <TextBlock Classes="subtlest body-small" VerticalAlignment="Center" Text="{Binding CountText}" />
+            <StackPanel Classes="hint"><Border Classes="kbd"><TextBlock Text="J" /></Border><Border Classes="kbd"><TextBlock Text="K" /></Border><TextBlock Text="move" /></StackPanel>
+            <StackPanel Classes="hint"><Border Classes="kbd"><TextBlock Text="Enter" /></Border><TextBlock Text="open in Jira" /></StackPanel>
+            <StackPanel Classes="hint"><Border Classes="kbd"><TextBlock Text="Esc" /></Border><TextBlock Text="close details" /></StackPanel>
+            <StackPanel Classes="hint"><Border Classes="kbd"><TextBlock Text="/" /></Border><TextBlock Text="filter" /></StackPanel>
         </WrapPanel>
+
+        <v:IssueDetailsView DockPanel.Dock="Right" Width="420" Margin="12,0,0,0" DataContext="{Binding Details}"
+                            IsVisible="{Binding $parent[v:IssueBoardView].((vm:IssueBoardViewModel)DataContext).HasSelected}" />
 
         <Panel>
             <v:IssueListView IsVisible="{Binding IsList}" />
             <v:IssueKanbanView IsVisible="{Binding IsKanban}" />
             <StackPanel IsVisible="{Binding HasNoMatches}" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Classes="heading-small" HorizontalAlignment="Center" Text="No issues match these filters" />
-                <Button Classes="primary" HorizontalAlignment="Center" Content="Clear filters" Command="{Binding ClearFiltersCommand}" />
+                <TextBlock Classes="heading-small" HorizontalAlignment="Center" Text="{Binding EmptyTitle}" />
+                <Button Classes="link" HorizontalAlignment="Center" Content="Show all open issues" Command="{Binding ShowAllCommand}" />
             </StackPanel>
         </Panel>
     </DockPanel>
