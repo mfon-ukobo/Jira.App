@@ -1,0 +1,17 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DesignSystem.DesignSystemTheme">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://DesignSystem/Tokens/Colors.axaml" />
+        <ResourceInclude Source="avares://DesignSystem/Tokens/Foundations.axaml" />
+        <ResourceInclude Source="avares://DesignSystem/Controls/ControlThemes.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <!-- Fluent shape keys -->
+      <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>
+      <CornerRadius x:Key="OverlayCornerRadius">6</CornerRadius>
+    </ResourceDictionary>
+  </Styles.Resources>
+  <StyleInclude Source="avares://DesignSystem/Styles/Controls.axaml" />
+</Styles>

@@ -1,0 +1,211 @@
+<!-- Styles for built-in Avalonia controls. Opt into variants with Classes="primary" etc. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Base text -->
+  <Style Selector="TopLevel, Window">
+    <Setter Property="FontFamily" Value="{StaticResource font.family.body}" />
+    <Setter Property="FontSize" Value="{StaticResource font.body.size}" />
+    <Setter Property="Foreground" Value="{DynamicResource color.text}" />
+    <Setter Property="Background" Value="{DynamicResource elevation.surface}" />
+  </Style>
+
+  <!-- Typography: TextBlock Classes="heading-large" / "body-small" / "subtle" / "code" -->
+  <Style Selector="TextBlock.heading-xxlarge"><Setter Property="FontSize" Value="{StaticResource font.heading.xxlarge.size}" /><Setter Property="LineHeight" Value="{StaticResource font.heading.xxlarge.lineHeight}" /><Setter Property="FontWeight" Value="{StaticResource font.heading.xxlarge.weight}" /></Style>
+  <Style Selector="TextBlock.heading-xlarge"><Setter Property="FontSize" Value="{StaticResource font.heading.xlarge.size}" /><Setter Property="LineHeight" Value="{StaticResource font.heading.xlarge.lineHeight}" /><Setter Property="FontWeight" Value="{StaticResource font.heading.xlarge.weight}" /></Style>
+  <Style Selector="TextBlock.heading-large"><Setter Property="FontSize" Value="{StaticResource font.heading.large.size}" /><Setter Property="LineHeight" Value="{StaticResource font.heading.large.lineHeight}" /><Setter Property="FontWeight" Value="{StaticResource font.heading.large.weight}" /></Style>
+  <Style Selector="TextBlock.heading-medium"><Setter Property="FontSize" Value="{StaticResource font.heading.medium.size}" /><Setter Property="LineHeight" Value="{StaticResource font.heading.medium.lineHeight}" /><Setter Property="FontWeight" Value="{StaticResource font.heading.medium.weight}" /></Style>
+  <Style Selector="TextBlock.heading-small"><Setter Property="FontSize" Value="{StaticResource font.heading.small.size}" /><Setter Property="LineHeight" Value="{StaticResource font.heading.small.lineHeight}" /><Setter Property="FontWeight" Value="{StaticResource font.heading.small.weight}" /></Style>
+  <Style Selector="TextBlock.heading-xsmall"><Setter Property="FontSize" Value="{StaticResource font.heading.xsmall.size}" /><Setter Property="LineHeight" Value="{StaticResource font.heading.xsmall.lineHeight}" /><Setter Property="FontWeight" Value="{StaticResource font.heading.xsmall.weight}" /></Style>
+  <Style Selector="TextBlock.heading-xxsmall"><Setter Property="FontSize" Value="{StaticResource font.heading.xxsmall.size}" /><Setter Property="LineHeight" Value="{StaticResource font.heading.xxsmall.lineHeight}" /><Setter Property="FontWeight" Value="{StaticResource font.heading.xxsmall.weight}" /></Style>
+  <Style Selector="TextBlock.body-large"><Setter Property="FontSize" Value="{StaticResource font.body.large.size}" /><Setter Property="LineHeight" Value="{StaticResource font.body.large.lineHeight}" /></Style>
+  <Style Selector="TextBlock.body"><Setter Property="FontSize" Value="{StaticResource font.body.size}" /><Setter Property="LineHeight" Value="{StaticResource font.body.lineHeight}" /></Style>
+  <Style Selector="TextBlock.body-small"><Setter Property="FontSize" Value="{StaticResource font.body.small.size}" /><Setter Property="LineHeight" Value="{StaticResource font.body.small.lineHeight}" /></Style>
+  <Style Selector="TextBlock.subtle"><Setter Property="Foreground" Value="{DynamicResource color.text.subtle}" /></Style>
+  <Style Selector="TextBlock.subtlest"><Setter Property="Foreground" Value="{DynamicResource color.text.subtlest}" /></Style>
+  <Style Selector="TextBlock.code"><Setter Property="FontFamily" Value="{StaticResource font.family.code}" /></Style>
+  <Style Selector="TextBlock.link"><Setter Property="Foreground" Value="{DynamicResource color.link}" /></Style>
+
+  <!-- Buttons. Default = neutral; Classes: primary, subtle, warning, danger, discovery, link, compact -->
+  <Style Selector="Button, ToggleButton">
+    <Setter Property="CornerRadius" Value="{StaticResource radius.small}" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.compact, ToggleButton.compact">
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Padding" Value="8,0" />
+  </Style>
+
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource color.background.brand.bold}" />
+    <Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource color.background.brand.bold.hovered}" />
+      <Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource color.background.brand.bold.pressed}" />
+      <Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" />
+    </Style>
+  </Style>
+
+  <Style Selector="Button.subtle">
+    <Setter Property="Background" Value="{DynamicResource color.background.neutral.subtle}" />
+    <Setter Property="Foreground" Value="{DynamicResource color.text.subtle}" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource color.background.neutral.subtle.hovered}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource color.background.neutral.subtle.pressed}" />
+    </Style>
+  </Style>
+
+  <Style Selector="Button.warning">
+    <Setter Property="Background" Value="{DynamicResource color.background.warning.bold}" />
+    <Setter Property="Foreground" Value="{DynamicResource color.text.warning.inverse}" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource color.background.warning.bold.hovered}" />
+      <Setter Property="Foreground" Value="{DynamicResource color.text.warning.inverse}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource color.background.warning.bold.pressed}" />
+      <Setter Property="Foreground" Value="{DynamicResource color.text.warning.inverse}" />
+    </Style>
+  </Style>
+
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="{DynamicResource color.background.danger.bold}" />
+    <Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource color.background.danger.bold.hovered}" />
+      <Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource color.background.danger.bold.pressed}" />
+      <Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" />
+    </Style>
+  </Style>
+
+  <Style Selector="Button.discovery">
+    <Setter Property="Background" Value="{DynamicResource color.background.discovery.bold}" />
+    <Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource color.background.discovery.bold.hovered}" />
+      <Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource color.background.discovery.bold.pressed}" />
+      <Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" />
+    </Style>
+  </Style>
+
+  <Style Selector="Button.link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource color.link}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource color.link}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource color.link.pressed}" />
+    </Style>
+  </Style>
+
+  <!-- Disabled wins over every appearance -->
+  <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource color.background.disabled}" />
+    <Setter Property="Foreground" Value="{DynamicResource color.text.disabled}" />
+  </Style>
+
+  <!-- Selected (toggle) state, as in ADS isSelected -->
+  <Style Selector="ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource color.background.selected}" />
+    <Setter Property="Foreground" Value="{DynamicResource color.text.selected}" />
+  </Style>
+  <Style Selector="ToggleButton:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource color.background.selected.hovered}" />
+    <Setter Property="Foreground" Value="{DynamicResource color.text.selected}" />
+  </Style>
+
+  <!-- Inputs -->
+  <Style Selector="TextBox">
+    <Setter Property="CornerRadius" Value="{StaticResource radius.small}" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="CornerRadius" Value="{StaticResource radius.small}" />
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+
+  <!-- Surfaces: Border Classes="card" / "overlay" / "sunken" -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource elevation.surface.raised}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource elevation.shadow.raised}" />
+    <Setter Property="CornerRadius" Value="{StaticResource radius.medium}" />
+    <Setter Property="Padding" Value="{StaticResource space.200.thickness}" />
+  </Style>
+  <Style Selector="Border.overlay">
+    <Setter Property="Background" Value="{DynamicResource elevation.surface.overlay}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource elevation.shadow.overlay}" />
+    <Setter Property="CornerRadius" Value="{StaticResource radius.large}" />
+    <Setter Property="Padding" Value="{StaticResource space.200.thickness}" />
+  </Style>
+  <Style Selector="Border.sunken">
+    <Setter Property="Background" Value="{DynamicResource elevation.surface.sunken}" />
+    <Setter Property="CornerRadius" Value="{StaticResource radius.medium}" />
+    <Setter Property="Padding" Value="{StaticResource space.100.thickness}" />
+  </Style>
+  <!-- Keyboard shortcut hint: <Border Classes="kbd"><TextBlock Text="⌘K" /></Border> -->
+  <Style Selector="Border.kbd">
+    <Setter Property="Background" Value="{DynamicResource color.background.neutral}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource color.border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource radius.xsmall}" />
+    <Setter Property="Padding" Value="4,0" />
+    <Setter Property="MinWidth" Value="20" />
+    <Setter Property="Height" Value="20" />
+  </Style>
+  <Style Selector="Border.kbd > TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource font.body.small.size}" />
+    <Setter Property="Foreground" Value="{DynamicResource color.text.subtle}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- Issue list: <ListBox Classes="issues"> -->
+  <Style Selector="ListBox.issues">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.issues > ListBoxItem">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="BorderBrush" Value="{DynamicResource color.border}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+
+  <!-- Sidebar navigation: <ListBox Classes="side-nav"> -->
+  <Style Selector="ListBox.side-nav">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.side-nav > ListBoxItem">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="CornerRadius" Value="{StaticResource radius.small}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource color.text.subtle}" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="ListBox.side-nav > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource color.text.selected}" />
+  </Style>
+</Styles>

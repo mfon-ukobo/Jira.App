@@ -1,3 +1,4 @@
 <Solution>
-  <Project Path="Jira.App/Jira.App.csproj" />
+  <Project Path="src/DesignSystem/DesignSystem.csproj" />
+  <Project Path="src/Jira.App/Jira.App.csproj" />
 </Solution>

@@ -1,0 +1,107 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:DesignSystem.Controls">
+
+  <!-- Lozenge: <c:Lozenge Text="In progress" Appearance="InProgress" /> -->
+  <ControlTheme x:Key="{x:Type c:Lozenge}" TargetType="c:Lozenge">
+    <Setter Property="Background" Value="{DynamicResource color.background.neutral}" />
+    <Setter Property="Foreground" Value="{DynamicResource color.text.subtle}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource radius.xsmall}"
+                Padding="4,0" MinHeight="16">
+          <TextBlock Text="{TemplateBinding Text, Converter={x:Static c:Lozenge.Upper}}"
+                     Foreground="{TemplateBinding Foreground}" FontSize="11" FontWeight="Bold"
+                     LineHeight="16" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="200" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:inprogress"><Setter Property="Background" Value="{DynamicResource color.background.information}" /><Setter Property="Foreground" Value="{DynamicResource color.text.information}" /></Style>
+    <Style Selector="^:success"><Setter Property="Background" Value="{DynamicResource color.background.success}" /><Setter Property="Foreground" Value="{DynamicResource color.text.success}" /></Style>
+    <Style Selector="^:removed"><Setter Property="Background" Value="{DynamicResource color.background.danger}" /><Setter Property="Foreground" Value="{DynamicResource color.text.danger}" /></Style>
+    <Style Selector="^:new"><Setter Property="Background" Value="{DynamicResource color.background.discovery}" /><Setter Property="Foreground" Value="{DynamicResource color.text.discovery}" /></Style>
+    <Style Selector="^:moved"><Setter Property="Background" Value="{DynamicResource color.background.warning}" /><Setter Property="Foreground" Value="{DynamicResource color.text.warning}" /></Style>
+    <Style Selector="^:bold"><Setter Property="Background" Value="{DynamicResource color.background.neutral.bold}" /><Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" /></Style>
+    <Style Selector="^:bold:inprogress"><Setter Property="Background" Value="{DynamicResource color.background.information.bold}" /><Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" /></Style>
+    <Style Selector="^:bold:success"><Setter Property="Background" Value="{DynamicResource color.background.success.bold}" /><Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" /></Style>
+    <Style Selector="^:bold:removed"><Setter Property="Background" Value="{DynamicResource color.background.danger.bold}" /><Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" /></Style>
+    <Style Selector="^:bold:new"><Setter Property="Background" Value="{DynamicResource color.background.discovery.bold}" /><Setter Property="Foreground" Value="{DynamicResource color.text.inverse}" /></Style>
+    <Style Selector="^:bold:moved"><Setter Property="Background" Value="{DynamicResource color.background.warning.bold}" /><Setter Property="Foreground" Value="{DynamicResource color.text.warning.inverse}" /></Style>
+  </ControlTheme>
+
+  <!-- Avatar: <c:Avatar DisplayName="Ada Lovelace" Classes="small" /> sizes: xsmall 16, small 24, (medium 32), large 40, xlarge 96 -->
+  <ControlTheme x:Key="{x:Type c:Avatar}" TargetType="c:Avatar">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Background" Value="{DynamicResource color.background.accent.gray.subtle}" />
+    <Setter Property="Foreground" Value="{DynamicResource color.text.accent.gray.bolder}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="9999" ClipToBounds="True">
+          <Panel>
+            <TextBlock Text="{TemplateBinding DisplayName, Converter={x:Static c:Avatar.Initials}}"
+                       Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Image Source="{TemplateBinding Source}" Stretch="UniformToFill" />
+          </Panel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^.xsmall"><Setter Property="Width" Value="16" /><Setter Property="Height" Value="16" /><Setter Property="FontSize" Value="7" /></Style>
+    <Style Selector="^.small"><Setter Property="Width" Value="24" /><Setter Property="Height" Value="24" /><Setter Property="FontSize" Value="10" /></Style>
+    <Style Selector="^.large"><Setter Property="Width" Value="40" /><Setter Property="Height" Value="40" /><Setter Property="FontSize" Value="14" /></Style>
+    <Style Selector="^.xlarge"><Setter Property="Width" Value="96" /><Setter Property="Height" Value="96" /><Setter Property="FontSize" Value="32" /></Style>
+    <Style Selector="^:c0"><Setter Property="Background" Value="{DynamicResource color.background.accent.blue.subtle}" /><Setter Property="Foreground" Value="{DynamicResource color.text.accent.blue.bolder}" /></Style>
+    <Style Selector="^:c1"><Setter Property="Background" Value="{DynamicResource color.background.accent.green.subtle}" /><Setter Property="Foreground" Value="{DynamicResource color.text.accent.green.bolder}" /></Style>
+    <Style Selector="^:c2"><Setter Property="Background" Value="{DynamicResource color.background.accent.purple.subtle}" /><Setter Property="Foreground" Value="{DynamicResource color.text.accent.purple.bolder}" /></Style>
+    <Style Selector="^:c3"><Setter Property="Background" Value="{DynamicResource color.background.accent.orange.subtle}" /><Setter Property="Foreground" Value="{DynamicResource color.text.accent.orange.bolder}" /></Style>
+    <Style Selector="^:c4"><Setter Property="Background" Value="{DynamicResource color.background.accent.teal.subtle}" /><Setter Property="Foreground" Value="{DynamicResource color.text.accent.teal.bolder}" /></Style>
+    <Style Selector="^:c5"><Setter Property="Background" Value="{DynamicResource color.background.accent.magenta.subtle}" /><Setter Property="Foreground" Value="{DynamicResource color.text.accent.magenta.bolder}" /></Style>
+  </ControlTheme>
+
+  <!-- Issue type: <c:IssueTypeIcon Kind="{Binding IssueTypeName}" />. Our own simple glyphs, not Atlassian's icons. -->
+  <ControlTheme x:Key="{x:Type c:IssueTypeIcon}" TargetType="c:IssueTypeIcon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Background" Value="{DynamicResource color.background.accent.gray.bolder}" />
+    <Setter Property="Foreground" Value="{DynamicResource color.icon.inverse}" />
+    <Setter Property="Glyph" Value="M5 5h6v6H5z" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource radius.xsmall}">
+          <Viewbox Margin="2">
+            <Path Width="16" Height="16" Data="{TemplateBinding Glyph}" Fill="{TemplateBinding Foreground}"
+                  Stroke="{TemplateBinding Foreground}" StrokeThickness="0" />
+          </Viewbox>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:bug"><Setter Property="Background" Value="{DynamicResource color.background.accent.red.bolder}" /><Setter Property="Glyph" Value="M8 3.5a4.5 4.5 0 1 0 0.01 0z" /></Style>
+    <Style Selector="^:story"><Setter Property="Background" Value="{DynamicResource color.background.accent.green.bolder}" /><Setter Property="Glyph" Value="M4.5 2.5h7v11l-3.5-3-3.5 3z" /></Style>
+    <Style Selector="^:task"><Setter Property="Background" Value="{DynamicResource color.background.accent.blue.bolder}" /><Setter Property="Glyph" Value="M3 8.5l1.5-1.5 2.5 2.5 4.5-5 1.5 1.5-6 6.5z" /></Style>
+    <Style Selector="^:epic"><Setter Property="Background" Value="{DynamicResource color.background.accent.purple.bolder}" /><Setter Property="Glyph" Value="M9.5 1.5L3.5 9h4l-1 5.5 6-7.5h-4z" /></Style>
+    <Style Selector="^:subtask"><Setter Property="Background" Value="{DynamicResource color.background.accent.teal.bolder}" /><Setter Property="Glyph" Value="M3 3h6v6H3z M7 7h6v6H7z" /></Style>
+  </ControlTheme>
+
+  <!-- Priority: <c:PriorityIcon Kind="{Binding PriorityName}" /> -->
+  <ControlTheme x:Key="{x:Type c:PriorityIcon}" TargetType="c:PriorityIcon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Foreground" Value="{DynamicResource color.icon.subtle}" />
+    <Setter Property="Glyph" Value="M3 6.5h10 M3 9.5h10" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Path Data="{TemplateBinding Glyph}" Stroke="{TemplateBinding Foreground}" StrokeThickness="2"
+              StrokeLineCap="Round" StrokeJoin="Round" />
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:highest"><Setter Property="Foreground" Value="{DynamicResource color.icon.danger}" /><Setter Property="Glyph" Value="M3.5 8.5L8 4l4.5 4.5 M3.5 12.5L8 8l4.5 4.5" /></Style>
+    <Style Selector="^:high"><Setter Property="Foreground" Value="{DynamicResource color.icon.danger}" /><Setter Property="Glyph" Value="M3.5 10.5L8 6l4.5 4.5" /></Style>
+    <Style Selector="^:medium"><Setter Property="Foreground" Value="{DynamicResource color.icon.warning}" /></Style>
+    <Style Selector="^:low"><Setter Property="Foreground" Value="{DynamicResource color.icon.information}" /><Setter Property="Glyph" Value="M3.5 5.5L8 10l4.5-4.5" /></Style>
+    <Style Selector="^:lowest"><Setter Property="Foreground" Value="{DynamicResource color.icon.information}" /><Setter Property="Glyph" Value="M3.5 3.5L8 8l4.5-4.5 M3.5 7.5L8 12l4.5-4.5" /></Style>
+  </ControlTheme>
+</ResourceDictionary>
